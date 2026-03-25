@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment | Status For Men Barbershop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #c9a227;
+      --gold-light: #ddb632;
+      --bg-dark: #0a0a0a;
+      --bg-card: #1a1a1a;
+      --bg-input: #252525;
+      --text: #fff;
+      --text-muted: #888;
+      --border: #333;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { text-align: center; padding: 30px 0; border-bottom: 2px solid var(--gold); }
+    .logo { font-size: 1.8rem; font-weight: 700; color: var(--gold); letter-spacing: 2px; }
+    .booking-app { padding: 30px 0; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .step-title { font-size: 1.5rem; margin-bottom: 20px; color: var(--gold); }
+    .services-grid { display: grid; gap: 12px; }
+    .service-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .service-card:hover { border-color: var(--gold); }
+    .service-card.selected { border-color: var(--gold); background: rgba(201, 162, 39, 0.1); }
+    .service-name { font-weight: 600; font-size: 1.1rem; }
+    .service-details { display: flex; justify-content: space-between; margin-top: 8px; color: var(--text-muted); font-size: 0.9rem; }
+    .service-price { color: var(--gold); font-weight: 600; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; margin-bottom: 8px; font-weight: 500; }
+    .form-input {
+      width: 100%;
+      padding: 14px;
+      background: var(--bg-input);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .form-input:focus { outline: none; border-color: var(--gold); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px; }
+    .calendar-header { text-align: center; font-weight: 600; color: var(--text-muted); padding: 10px 0; }
+    .calendar-day {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .calendar-day:hover:not(.disabled) { border-color: var(--gold); }
+    .calendar-day.selected { background: var(--gold); color: #000; }
+    .calendar-day.disabled { opacity: 0.3; cursor: not-allowed; }
+    .calendar-day.today { border-color: var(--gold); }
+    .time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+    .time-slot {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .time-slot:hover:not(.disabled) { border-color: var(--gold); }
+    .time-slot.selected { background: var(--gold); color: #000; }
+    .time-slot.disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn {
+      background: var(--gold);
+      color: #000;
+      padding: 16px 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: var(--gold-light); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .back-btn { background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-bottom: 20px; font-size: 1rem; }
+    .back-btn:hover { color: var(--gold); }
+    .summary { background: var(--bg-card); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--text-muted); }
+    .summary-value { font-weight: 600; }
+    .success-message { text-align: center; padding: 40px; }
+    .success-icon { font-size: 4rem; margin-bottom: 20px; }
+    .success-title { font-size: 1.5rem; color: var(--success); margin-bottom: 10px; }
+    .confirmation-code { background: var(--bg-card); padding: 15px; border-radius: 8px; margin-top: 20px; font-family: monospace; }
+    .barber-select { display: grid; gap: 12px; }
+    .barber-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+    }
+    .barber-card:hover { border-color: var(--gold); }
+    .barber-card.selected { border-color: var(--gold); background: rgba(201, 162, 39, 0.1); }
+    .barber-avatar { width: 50px; height: 50px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #000; }
+    .barber-info h3 { margin-bottom: 4px; }
+    .barber-info p { color: var(--text-muted); font-size: 0.9rem; }
+    .error-message { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--error); color: var(--error); padding: 12px; border-radius: 6px; margin-bottom: 20px; display: none; }
+    .error-message.show { display: block; }
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+    @media (max-width: 500px) {
+      .time-slots { grid-template-columns: repeat(3, 1fr); }
+      .container { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">STATUS FOR MEN</div>
+    </div>
+    
+    <div class="booking-app">
+      <div id="error" class="error-message"></div>
+      
+      <!-- Step 1: Select Service -->
+      <div class="step active" id="step-service">
+        <h2 class="step-title">Choose Your Service</h2>
+        <div class="services-grid" id="services-list"></div>
+        <button class="btn" id="btn-service" disabled>Continue</button>
+      </div>
+      
+      <!-- Step 2: Select Barber -->
+      <div class="step" id="step-barber">
+        <button class="back-btn" onclick="goBack('service')">← Back</button>
+        <h2 class="step-title">Choose Your Barber</h2>
+        <div class="barber-select" id="barbers-list"></div>
+        <button class="btn" id="btn-barber" disabled>Continue</button>
+      </div>
+      
+      <!-- Step 3: Select Date -->
+      <div class="step" id="step-date">
+        <button class="back-btn" onclick="goBack('barber')">← Back</button>
+        <h2 class="step-title">Select a Date</h2>
+        <div class="calendar-grid" id="calendar"></div>
+        <button class="btn" id="btn-date" disabled>Continue</button>
+      </div>
+      
+      <!-- Step 4: Select Time -->
+      <div class="step" id="step-time">
+        <button class="back-btn" onclick="goBack('date')">← Back</button>
+        <h2 class="step-title">Select a Time</h2>
+        <div class="time-slots" id="time-slots"></div>
+        <button class="btn" id="btn-time" disabled>Continue</button>
+      </div>
+      
+      <!-- Step 5: Your Details -->
+      <div class="step" id="step-details">
+        <button class="back-btn" onclick="goBack('time')">← Back</button>
+        <h2 class="step-title">Your Details</h2>
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-input" id="input-name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" class="form-input" id="input-phone" placeholder="(555) 555-5555">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (optional)</label>
+          <input type="email" class="form-input" id="input-email" placeholder="your@email.com">
+        </div>
+        <button class="btn" id="btn-details" onclick="submitBooking()">Confirm Booking</button>
+      </div>
+      
+      <!-- Step 6: Confirmation -->
+      <div class="step" id="step-confirm">
+        <div class="success-message">
+          <div class="success-icon">✓</div>
+          <h2 class="success-title">Booking Confirmed!</h2>
+          <p>Your appointment has been scheduled.</p>
+          <div class="confirmation-code" id="confirmation-details"></div>
+          <button class="btn" style="margin-top:30px" onclick="location.reload()">Book Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    const state = {
+      service: null,
+      barber: null,
+      date: null,
+      time: null,
+      services: [],
+      barbers: [],
+      timeSlots: []
+    };
+    
+    // Show error message
+    function showError(msg) {
+      const el = document.getElementById('error');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    
+    // Navigate steps
+    function goStep(stepId) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step-' + stepId).classList.add('active');
+    }
+    
+    function goBack(stepId) {
+      goStep(stepId);
+    }
+    
+    // Load services
+    async function loadServices() {
+      try {
+        const res = await fetch('/api/services');
+        const data = await res.json();
+        state.services = data.data;
+        
+        const grid = document.getElementById('services-list');
+        grid.innerHTML = state.services.map(s => `
+          <div class="service-card" onclick="selectService('${s.id}')" data-id="${s.id}">
+            <div class="service-name">${s.name}</div>
+            <div class="service-details">
+              <span>${s.duration} min</span>
+              <span class="service-price">$${s.price}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        showError('Failed to load services');
+      }
+    }
+    
+    function selectService(id) {
+      state.service = state.services.find(s => s.id === id);
+      document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+      document.querySelector('.service-card[data-id="' + id + '"]').classList.add('selected');
+      document.getElementById('btn-service').disabled = false;
+    }
+    
+    // Load barbers
+    async function loadBarbers() {
+      try {
+        const res = await fetch('/api/barbers');
+        const data = await res.json();
+        state.barbers = data.data;
+        
+        const grid = document.getElementById('barbers-list');
+        grid.innerHTML = state.barbers.map(b => `
+          <div class="barber-card" onclick="selectBarber('${b.id}')" data-id="${b.id}">
+            <div class="barber-avatar">${b.name.charAt(0)}</div>
+            <div class="barber-info">
+              <h3>${b.name}</h3>
+              <p>${b.bio}</p>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        showError('Failed to load barbers');
+      }
+    }
+    
+    function selectBarber(id) {
+      state.barber = state.barbers.find(b => b.id === id);
+      document.querySelectorAll('.barber-card').forEach(c => c.classList.remove('selected'));
+      document.querySelector('.barber-card[data-id="' + id + '"]').classList.add('selected');
+      document.getElementById('btn-barber').disabled = false;
+    }
+    
+    // Generate calendar
+    function generateCalendar() {
+      const container = document.getElementById('calendar');
+      const today = new Date();
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      
+      let html = days.map(d => `<div class="calendar-header">${d}</div>`).join('');
+      
+      for (let i = 0; i < 14; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + i);
+        
+        if (date.getDay() === 0) continue; // Skip Sundays
+        
+        const isToday = i === 0;
+        const dateStr = date.toISOString().split('T')[0];
+        const dayName = days[date.getDay()];
+        const dayNum = date.getDate();
+        
+        html += `<div class="calendar-day ${isToday ? 'today' : ''}" onclick="selectDate('${dateStr}')" data-date="${dateStr}">${dayNum}</div>`;
+      }
+      
+      container.innerHTML = html;
+    }
+    
+    function selectDate(dateStr) {
+      state.date = dateStr;
+      document.querySelectorAll('.calendar-day').forEach(c => c.classList.remove('selected'));
+      document.querySelector('.calendar-day[data-date="' + dateStr + '"]').classList.add('selected');
+      document.getElementById('btn-date').disabled = false;
+    }
+    
+    // Load time slots
+    async function loadTimeSlots() {
+      try {
+        const res = await fetch('/api/slots/' + state.date);
+        const data = await res.json();
+        state.timeSlots = data.data;
+        
+        const grid = document.getElementById('time-slots');
+        
+        if (state.timeSlots.length === 0) {
+          grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#888;">No available times for this date</p>';
+          return;
+        }
+        
+        grid.innerHTML = state.timeSlots.map(t => `
+          <div class="time-slot" onclick="selectTime('${t}')" data-time="${t}">${t}</div>
+        `).join('');
+      } catch (e) {
+        showError('Failed to load time slots');
+      }
+    }
+    
+    function selectTime(time) {
+      state.time = time;
+      document.querySelectorAll('.time-slot').forEach(c => c.classList.remove('selected'));
+      document.querySelector('.time-slot[data-time="' + time + '"]').classList.add('selected');
+      document.getElementById('btn-time').disabled = false;
+    }
+    
+    // Submit booking
+    async function submitBooking() {
+      const name = document.getElementById('input-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      
+      if (!name || !phone) {
+        showError('Please fill in your name and phone number');
+        return;
+      }
+      
+      document.getElementById('btn-details').disabled = true;
+      document.getElementById('btn-details').textContent = 'Booking...';
+      
+      try {
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            phone,
+            email,
+            serviceId: state.service.id,
+            barberId: state.barber.id,
+            date: state.date,
+            time: state.time
+          })
+        });
+        
+        const data = await res.json();
+        
+        if (!data.success) {
+          throw new Error(data.error || 'Booking failed');
+        }
+        
+        // Show confirmation
+        const fmtDate = new Date(state.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        document.getElementById('confirmation-details').innerHTML = `
+          <p><strong>Service:</strong> ${state.service.name} - $${state.service.price}</p>
+          <p><strong>Date:</strong> ${fmtDate}</p>
+          <p><strong>Time:</strong> ${state.time}</p>
+          <p><strong>Barber:</strong> ${state.barber.name}</p>
+          <p><strong>Name:</strong> ${name}</p>
+        `;
+        goStep('confirm');
+      } catch (e) {
+        showError(e.message);
+        document.getElementById('btn-details').disabled = false;
+        document.getElementById('btn-details').textContent = 'Confirm Booking';
+      }
+    }
+    
+    // Button handlers
+    document.getElementById('btn-service').onclick = () => { loadBarbers(); goStep('barber'); };
+    document.getElementById('btn-barber').onclick = () => { generateCalendar(); goStep('date'); };
+    document.getElementById('btn-date').onclick = () => { loadTimeSlots(); goStep('time'); };
+    document.getElementById('btn-time').onclick = () => { goStep('details'); };
+    
+    // Initialize
+    loadServices();
+  </script>
+</body>
+</html>
